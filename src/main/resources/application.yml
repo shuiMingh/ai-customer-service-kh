@@ -1,0 +1,84 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/ai_shop?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      database: 0
+      timeout: 3s
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      init:
+        pull-model-strategy: never
+      chat:
+        options:
+          model: qwen2.5:3b
+      embedding:
+        options:
+          model: nomic-embed-text
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+ai:
+  base-url: http://localhost:11434/v1
+  api-key: ollama
+  default-model: qwen2.5:3b
+  system-prompt: |
+    你是一位中文 AI 客服助手。
+    规则：
+    1. 必须使用简体中文回答。
+    2. 回答要自然、礼貌、简洁。
+    3. 优先基于上下文连续对话，不要忽略历史消息。
+    4. 不确定时要明确说明，不要编造事实。
+
+jwt:
+  secret: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  expiration-hours: 24
+
+knowledge:
+  storage-path: ${KNOWLEDGE_STORAGE_PATH:./data/knowledge}
+  private-storage-path: ${PRIVATE_KNOWLEDGE_STORAGE_PATH:./data/user-knowledge}
+  search-top-k: 5
+  pg-jdbc-url: jdbc:postgresql://127.0.0.1:5433/ai_knowledge
+  pg-username: postgres
+  pg-password: 123456
+  pg-schema: public
+  pg-table: knowledge_embedding
+
+document:
+  upload-dir: ${DOCUMENT_UPLOAD_DIR:./data/uploads}
+  temp-dir: ${DOCUMENT_TEMP_DIR:./data/temp}
+  max-file-size-mb: 20
+  text-detection:
+    min-effective-chars-per-page: 20
+  ocr:
+    enabled: true
+    data-path: ${TESSDATA_PREFIX:./tessdata}
+    languages: ${TESSERACT_LANGUAGES:chi_sim+eng}
+    min-confidence: 60
+    render-dpi: 220
+  temporary:
+    ttl-minutes: 60
+  async:
+    core-pool-size: 2
+    max-pool-size: 4
+    queue-capacity: 100
+    thread-name-prefix: document-task-

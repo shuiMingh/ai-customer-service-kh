@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 电商助手</title>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #f7efe3 0%, #e6f1fa 52%, #eef7fb 100%);
+      --panel: rgba(255, 255, 255, 0.9);
+      --border: rgba(35, 55, 80, 0.12);
+      --text: #1b2733;
+      --muted: #667584;
+      --brand: #184e77;
+      --accent: #0f766e;
+      --warn: #b45309;
+      --user: #184e77;
+      --assistant: #ffffff;
+      --soft: rgba(24, 78, 119, 0.08);
+      --shadow: 0 18px 45px rgba(25, 40, 55, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+    .side {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .hero {
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(24, 78, 119, 0.96), rgba(15, 118, 110, 0.92));
+      color: #fff;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 30px; }
+    .hero p { margin: 0; line-height: 1.7; color: rgba(255,255,255,.86); }
+    .panel {
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(255,255,255,.7);
+    }
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--brand);
+    }
+    .auth-status {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--soft);
+    }
+    .auth-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .auth-meta, .hint, .meta, .thread-empty, .status, .micro {
+      color: var(--muted);
+    }
+    .field { margin: 12px 0; }
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .thread-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .thread-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(255,255,255,.92);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .thread-item.active {
+      background: #184e77;
+      color: #fff;
+      border-color: #184e77;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    select, textarea, button, input {
+      width: 100%;
+      font: inherit;
+    }
+    select, textarea, input {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: rgba(255,255,255,.96);
+      color: var(--text);
+      outline: none;
+    }
+    textarea { resize: vertical; }
+    button {
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform .15s ease, opacity .15s ease, background .15s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; opacity: .6; transform: none; }
+    .primary { padding: 12px 16px; background: var(--brand); color: #fff; }
+    .accent { padding: 12px 16px; background: var(--accent); color: #fff; }
+    .secondary {
+      padding: 12px 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .ghost {
+      padding: 11px 14px;
+      background: rgba(255,255,255,.78);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .warn { color: var(--warn); }
+    .chat {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 48px);
+      overflow: hidden;
+    }
+    .header {
+      padding: 22px 24px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .header h2 { margin: 0 0 6px; font-size: 24px; }
+    .header-side {
+      min-width: 180px;
+      text-align: right;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .messages {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .bubble {
+      max-width: 78%;
+      padding: 14px 16px;
+      border-radius: 20px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      animation: fadeIn .2s ease;
+    }
+    .bubble.user { align-self: flex-end; background: var(--user); color: #fff; }
+    .bubble.assistant { align-self: flex-start; background: var(--assistant); border: 1px solid var(--border); }
+    .empty {
+      margin: auto;
+      text-align: center;
+      max-width: 420px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+    .composer {
+      padding: 18px 24px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .composer textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+    .row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .send { min-width: 180px; padding: 12px 20px; background: var(--accent); color: #fff; }
+    .auth-actions, .thread-actions, .quick-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .auth-actions button, .thread-actions button, .quick-actions button {
+      width: auto;
+      flex: 1;
+    }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .auth-banner {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(15, 118, 110, 0.08);
+      color: #0f766e;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 980px) {
+      .wrap { grid-template-columns: 1fr; }
+      .bubble { max-width: 100%; }
+      .chat { min-height: 72vh; }
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .header-side { text-align: left; }
+    }
+    @media (max-width: 640px) {
+      .field-grid,
+      .auth-actions,
+      .thread-actions,
+      .quick-actions,
+      .row,
+      .status-bar {
+        grid-template-columns: 1fr;
+        display: grid;
+      }
+      .send,
+      .auth-actions button,
+      .thread-actions button,
+      .quick-actions button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <aside class="card side">
+      <section class="hero">
+        <h1>AI 电商助手</h1>
+        <p>前端保存本地线程，后端负责模型、商品工具和鉴权接口。登录后会自动带上 JWT，但聊天和商品查询仍保持兼容可用。</p>
+      </section>
+
+      <section class="panel">
+        <h3 class="panel-title">账号状态</h3>
+        <div class="auth-status" id="authStatus"></div>
+        <div class="field-grid" style="margin-top:12px;">
+          <div class="field">
+            <label for="usernameInput">用户名</label>
+            <input id="usernameInput" type="text" placeholder="至少 4 位">
+          </div>
+          <div class="field">
+            <label for="nicknameInput">昵称</label>
+            <input id="nicknameInput" type="text" placeholder="注册时可选">
+          </div>
+        </div>
+        <div class="field">
+          <label for="passwordInput">密码</label>
+          <input id="passwordInput" type="password" placeholder="至少 6 位">
+        </div>
+        <div class="auth-actions">
+          <button class="primary" id="registerButton" type="button">注册</button>
+          <button class="accent" id="loginButton" type="button">登录</button>
+          <button class="ghost" id="logoutButton" type="button">退出</button>
+        </div>
+        <p class="hint" id="authHint" style="margin:12px 0 0;">登录成功后，前端会把 Token 保存在当前浏览器本地。</p>
+      </section>
+
+      <section class="panel">
+        <h3 class="panel-title">会话控制</h3>
+        <div class="field">
+          <label for="modelSelect">模型</label>
+          <select id="modelSelect"></select>
+        </div>
+        <div class="thread-actions">
+          <button class="primary" id="newChatButton" type="button">新开一轮</button>
+          <button class="secondary" id="clearButton" type="button">清空当前轮</button>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>本地线程</label>
+          <div class="thread-list" id="threadList"></div>
+        </div>
+        <p class="hint" style="margin:12px 0 0;">线程只保存在当前浏览器本地，后端不做历史会话持久化。</p>
+      </section>
+      <section class="panel">
+        <h3 class="panel-title">Knowledge Upload</h3>
+        <div class="field">
+          <label for="knowledgeFileInput">Select .txt / .md / .pdf</label>
+          <input id="knowledgeFileInput" type="file" accept=".txt,.md,.markdown,.pdf">
+        </div>
+        <div class="field">
+          <label for="knowledgeCategorySelect">Category</label>
+          <select id="knowledgeCategorySelect">
+            <option value="商品说明书">商品说明书</option>
+            <option value="售后规则">售后规则</option>
+            <option value="FAQ">FAQ</option>
+            <option value="优惠政策">优惠政策</option>
+          </select>
+        </div>
+        <div class="quick-actions">
+          <button class="accent" id="uploadKnowledgeButton" type="button">Upload File</button>
+        </div>
+        <p class="hint" id="knowledgeUploadHint" style="margin:12px 0 0;">Upload a manual, FAQ, or after-sales document to PGVector.</p>
+      </section>
+    </aside>
+
+    <main class="card chat">
+      <div class="header">
+        <div>
+          <h2 id="threadTitle">聊天区</h2>
+          <div class="meta">商品查询优先走规则路由，再交给 Agent 工具或模型补充。</div>
+        </div>
+        <div class="header-side">
+          <div id="activeModelText">模型未加载</div>
+          <div id="userSummary" class="micro">当前未登录</div>
+        </div>
+      </div>
+
+      <section class="messages" id="messages">
+        <div class="empty" id="emptyState">选中或新建一个线程后，开始输入消息。<br>例如：推荐一个 500 元以内适合打游戏的机械键盘。</div>
+      </section>
+
+      <section class="composer">
+        <label for="messageInput">输入消息</label>
+        <textarea id="messageInput" placeholder="例如：帮我找一下键盘商品"></textarea>
+        <div class="row">
+          <div class="status-bar">
+            <div class="status" id="statusText">空闲</div>
+            <div class="auth-banner" id="chatAuthBanner">未登录也可体验聊天；登录后会自动带上 JWT。</div>
+          </div>
+          <button class="send" id="sendButton" type="button">发送并流式回复</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ai-ecommerce-chat-state-v2";
+
+    const state = {
+      model: "",
+      models: [],
+      threads: [],
+      currentThreadId: "",
+      loading: false,
+      token: "",
+      user: null
+    };
+
+    const modelSelect = document.getElementById("modelSelect");
+    const threadList = document.getElementById("threadList");
+    const threadTitle = document.getElementById("threadTitle");
+    const messagesEl = document.getElementById("messages");
+    const emptyStateEl = document.getElementById("emptyState");
+    const statusText = document.getElementById("statusText");
+    const messageInput = document.getElementById("messageInput");
+    const sendButton = document.getElementById("sendButton");
+    const newChatButton = document.getElementById("newChatButton");
+    const clearButton = document.getElementById("clearButton");
+    const usernameInput = document.getElementById("usernameInput");
+    const nicknameInput = document.getElementById("nicknameInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const registerButton = document.getElementById("registerButton");
+    const loginButton = document.getElementById("loginButton");
+    const logoutButton = document.getElementById("logoutButton");
+    const authStatus = document.getElementById("authStatus");
+    const authHint = document.getElementById("authHint");
+    const activeModelText = document.getElementById("activeModelText");
+    const userSummary = document.getElementById("userSummary");
+    const chatAuthBanner = document.getElementById("chatAuthBanner");
+    const knowledgeFileInput = document.getElementById("knowledgeFileInput");
+    const knowledgeCategorySelect = document.getElementById("knowledgeCategorySelect");
+    const uploadKnowledgeButton = document.getElementById("uploadKnowledgeButton");
+    const knowledgeUploadHint = document.getElementById("knowledgeUploadHint");
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        model: state.model,
+        currentThreadId: state.currentThreadId,
+        threads: state.threads,
+        token: state.token,
+        user: state.user
+      }));
+    }
+
+    function loadPersisted() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        state.model = parsed.model || "";
+        state.currentThreadId = parsed.currentThreadId || "";
+        state.threads = Array.isArray(parsed.threads) ? parsed.threads : [];
+        state.token = parsed.token || "";
+        state.user = parsed.user || null;
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    function setStatus(text) {
+      statusText.textContent = text;
+    }
+
+    function activeThread() {
+      return state.threads.find(thread => thread.id === state.currentThreadId) || null;
+    }
+
+    function currentMessages() {
+      const thread = activeThread();
+      return thread ? thread.messages : [];
+    }
+
+    function threadLabel(thread) {
+      return thread.title || `对话 ${thread.id.slice(-4)}`;
+    }
+
+    function authHeaders(extra = {}) {
+      const headers = { ...extra };
+      if (state.token) {
+        headers.Authorization = `Bearer ${state.token}`;
+      }
+      return headers;
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = authHeaders(options.headers || {});
+      const response = await fetch(url, { ...options, headers });
+      const contentType = response.headers.get("content-type") || "";
+      let payload = null;
+
+      if (contentType.includes("application/json")) {
+        payload = await response.json();
+      } else if (!contentType.includes("text/event-stream")) {
+        payload = await response.text();
+      }
+
+      if (!response.ok) {
+        const message = payload && typeof payload === "object" && "message" in payload
+          ? payload.message
+          : `请求失败: ${response.status}`;
+        throw new Error(message);
+      }
+
+      return { response, payload };
+    }
+
+    function renderThreadList() {
+      threadList.innerHTML = "";
+      if (!state.threads.length) {
+        const empty = document.createElement("div");
+        empty.className = "thread-empty";
+        empty.textContent = "暂无线程，先新开一轮。";
+        threadList.appendChild(empty);
+        return;
+      }
+
+      state.threads.slice().reverse().forEach(thread => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `thread-item ${thread.id === state.currentThreadId ? "active" : ""}`;
+        button.textContent = threadLabel(thread);
+        button.addEventListener("click", () => {
+          state.currentThreadId = thread.id;
+          state.model = thread.model || state.model;
+          renderAll();
+          persist();
+        });
+        threadList.appendChild(button);
+      });
+    }
+
+    function renderModels() {
+      modelSelect.innerHTML = "";
+      state.models.forEach(model => {
+        const option = document.createElement("option");
+        option.value = model.id;
+        option.textContent = `${model.label} (${model.id})`;
+        option.selected = model.id === state.model;
+        modelSelect.appendChild(option);
+      });
+    }
+
+    function renderMessages() {
+      const messages = currentMessages();
+      messagesEl.innerHTML = "";
+      if (!messages.length) {
+        messagesEl.appendChild(emptyStateEl);
+        return;
+      }
+
+      messages.forEach(message => {
+        const node = document.createElement("div");
+        node.className = `bubble ${message.role}`;
+        node.textContent = message.content;
+        messagesEl.appendChild(node);
+      });
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function renderThreadTitle() {
+      const thread = activeThread();
+      threadTitle.textContent = thread ? threadLabel(thread) : "聊天区";
+    }
+
+    function renderAuth() {
+      const user = state.user;
+      if (user) {
+        authStatus.innerHTML = `
+          <div class="auth-name">${escapeHtml(user.nickname || user.username)}</div>
+          <div class="auth-meta">账号：${escapeHtml(user.username)}</div>
+          <div class="auth-meta">JWT 已加载，受保护接口可直接访问。</div>
+        `;
+        userSummary.textContent = `当前用户：${user.nickname || user.username}`;
+        chatAuthBanner.textContent = "当前已登录，聊天请求会自动附带 JWT。";
+        authHint.textContent = "你可以直接退出，或继续保留当前登录态。";
+      } else {
+        authStatus.innerHTML = `
+          <div class="auth-name">游客模式</div>
+          <div class="auth-meta">当前未登录，但仍可使用聊天和商品查询。</div>
+          <div class="auth-meta">注册或登录后，前端会自动带上 JWT。</div>
+        `;
+        userSummary.textContent = "当前未登录";
+        chatAuthBanner.textContent = "未登录也可体验聊天；登录后会自动带上 JWT。";
+        authHint.textContent = "登录成功后，前端会把 Token 保存在当前浏览器本地。";
+      }
+      logoutButton.disabled = !user;
+    }
+
+    function renderHeaderMeta() {
+      activeModelText.textContent = state.model ? `当前模型：${state.model}` : "模型未加载";
+    }
+
+    function renderAll() {
+      renderModels();
+      renderThreadList();
+      renderThreadTitle();
+      renderMessages();
+      renderAuth();
+      renderHeaderMeta();
+    }
+
+    async function loadModels() {
+      const { payload } = await apiFetch("/api/models");
+      state.models = payload || [];
+      const defaultModel = state.models.find(item => item.defaultModel) || state.models[0];
+      if (!state.model && defaultModel) {
+        state.model = defaultModel.id;
+      }
+    }
+
+    function createThread() {
+      const thread = {
+        id: crypto.randomUUID(),
+        title: "新对话",
+        model: state.model,
+        messages: []
+      };
+      state.threads.push(thread);
+      state.currentThreadId = thread.id;
+      return thread;
+    }
+
+    function ensureCurrentThread() {
+      let thread = activeThread();
+      if (!thread) {
+        thread = createThread();
+      }
+      return thread;
+    }
+
+    function getCredentials() {
+      return {
+        username: usernameInput.value.trim(),
+        password: passwordInput.value,
+        nickname: nicknameInput.value.trim()
+      };
+    }
+
+    function clearAuthInputs(keepUsername = true) {
+      if (!keepUsername) {
+        usernameInput.value = "";
+      }
+      nicknameInput.value = "";
+      passwordInput.value = "";
+    }
+
+    async function fetchCurrentUser() {
+      if (!state.token) {
+        state.user = null;
+        return;
+      }
+      try {
+        const { payload } = await apiFetch("/api/user/me");
+        state.user = payload.data;
+      } catch (error) {
+        console.error(error);
+        state.token = "";
+        state.user = null;
+      }
+    }
+
+    async function register() {
+      const credentials = getCredentials();
+      if (!credentials.username || !credentials.password) {
+        throw new Error("注册需要填写用户名和密码");
+      }
+      const { payload } = await apiFetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(credentials)
+      });
+      state.token = payload.data.token;
+      state.user = {
+        id: payload.data.userId,
+        username: payload.data.username,
+        nickname: payload.data.nickname
+      };
+      clearAuthInputs();
+      persist();
+      renderAll();
+      setStatus("注册并登录成功");
+    }
+
+    async function login() {
+      const credentials = getCredentials();
+      if (!credentials.username || !credentials.password) {
+        throw new Error("登录需要填写用户名和密码");
+      }
+      const { payload } = await apiFetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: credentials.username,
+          password: credentials.password
+        })
+      });
+      state.token = payload.data.token;
+      state.user = {
+        id: payload.data.userId,
+        username: payload.data.username,
+        nickname: payload.data.nickname
+      };
+      clearAuthInputs();
+      persist();
+      renderAll();
+      setStatus("登录成功");
+    }
+
+    function logout() {
+      state.token = "";
+      state.user = null;
+      clearAuthInputs(false);
+      persist();
+      renderAll();
+      setStatus("已退出登录");
+    }
+
+    async function sendMessage() {
+      const content = messageInput.value.trim();
+      if (!content || state.loading) {
+        return;
+      }
+
+      const thread = ensureCurrentThread();
+      state.loading = true;
+      sendButton.disabled = true;
+      setStatus("AI 正在回复...");
+
+      thread.messages.push({ role: "user", content });
+      thread.messages.push({ role: "assistant", content: "" });
+      if (thread.title === "新对话") {
+        thread.title = content.slice(0, 16) || "新对话";
+      }
+
+      messageInput.value = "";
+      renderAll();
+      persist();
+
+      const response = await fetch("/api/chat/stream", {
+        method: "POST",
+        headers: authHeaders({
+          "Content-Type": "application/json; charset=UTF-8",
+          "Accept": "text/event-stream"
+        }),
+        body: JSON.stringify({
+          model: state.model,
+          messages: thread.messages.filter(message => message.content.trim() !== "")
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`发送失败: ${response.status}`);
+      }
+
+      const assistantIndex = thread.messages.length - 1;
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const blocks = buffer.split("\n\n");
+        buffer = blocks.pop() || "";
+        blocks.forEach(block => {
+          block.split("\n").forEach(line => {
+            if (line.startsWith("data:")) {
+              thread.messages[assistantIndex].content += line.slice(5);
+            }
+          });
+        });
+        renderMessages();
+        persist();
+      }
+
+      buffer += decoder.decode();
+      buffer.split("\n").forEach(line => {
+        if (line.startsWith("data:")) {
+          thread.messages[assistantIndex].content += line.slice(5);
+        }
+      });
+
+      renderAll();
+      state.loading = false;
+      sendButton.disabled = false;
+      setStatus("空闲");
+      persist();
+    }
+
+    async function uploadKnowledgeFile() {
+      const file = knowledgeFileInput.files && knowledgeFileInput.files[0];
+      if (!file) {
+        throw new Error("Please choose a file first");
+      }
+
+      uploadKnowledgeButton.disabled = true;
+      setStatus("Uploading knowledge file...");
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("category", knowledgeCategorySelect.value);
+
+      const response = await fetch("/api/knowledge/upload", {
+        method: "POST",
+        headers: authHeaders(),
+        body: formData
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.success) {
+        throw new Error((payload && payload.message) || `Upload failed: ${response.status}`);
+      }
+
+      const data = payload.data || {};
+      knowledgeUploadHint.textContent = `Uploaded ${data.fileName || file.name}, category: ${data.category || knowledgeCategorySelect.value}, chunks: ${data.chunkCount ?? 0}, docId: ${data.documentId ?? "-"}`;
+      knowledgeFileInput.value = "";
+      setStatus("Knowledge upload complete");
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll("\"", "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    modelSelect.addEventListener("change", event => {
+      state.model = event.target.value;
+      const thread = activeThread();
+      if (thread) {
+        thread.model = state.model;
+      }
+      renderAll();
+      persist();
+      setStatus(`已切换到 ${state.model}`);
+    });
+
+    sendButton.addEventListener("click", () => {
+      sendMessage().catch(error => {
+        console.error(error);
+        const thread = activeThread();
+        if (thread?.messages?.[thread.messages.length - 1]?.role === "assistant"
+          && thread.messages[thread.messages.length - 1]?.content === "") {
+          thread.messages.pop();
+        }
+        state.loading = false;
+        sendButton.disabled = false;
+        renderAll();
+        persist();
+        setStatus(error.message || "发送失败，请检查后端");
+      });
+    });
+
+    newChatButton.addEventListener("click", () => {
+      createThread();
+      renderAll();
+      persist();
+      setStatus("已新开一轮");
+    });
+
+    clearButton.addEventListener("click", () => {
+      const thread = ensureCurrentThread();
+      thread.messages = [];
+      thread.title = "新对话";
+      messageInput.value = "";
+      renderAll();
+      persist();
+      setStatus("已清空当前轮");
+    });
+
+    registerButton.addEventListener("click", () => {
+      register().catch(error => {
+        console.error(error);
+        setStatus(error.message || "注册失败");
+      });
+    });
+
+    loginButton.addEventListener("click", () => {
+      login().catch(error => {
+        console.error(error);
+        setStatus(error.message || "登录失败");
+      });
+    });
+
+    logoutButton.addEventListener("click", logout);
+
+    uploadKnowledgeButton.addEventListener("click", () => {
+      uploadKnowledgeFile().catch(error => {
+        console.error(error);
+        setStatus(error.message || "Knowledge upload failed");
+      }).finally(() => {
+        uploadKnowledgeButton.disabled = false;
+      });
+    });
+
+    messageInput.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendButton.click();
+      }
+    });
+
+    passwordInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        loginButton.click();
+      }
+    });
+
+    (async function bootstrap() {
+      loadPersisted();
+      await loadModels();
+      await fetchCurrentUser();
+      if (!state.currentThreadId) {
+        createThread();
+      }
+      if (!state.model) {
+        const defaultModel = state.models.find(item => item.defaultModel) || state.models[0];
+        state.model = defaultModel ? defaultModel.id : "qwen2.5:3b";
+      }
+      const current = activeThread();
+      if (current && !current.model) {
+        current.model = state.model;
+      }
+      renderAll();
+      persist();
+    })().catch(error => {
+      console.error(error);
+      setStatus("初始化失败");
+    });
+  </script>
+</body>
+</html>

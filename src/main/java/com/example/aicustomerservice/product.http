@@ -1,0 +1,5 @@
+### 商品列表
+GET http://localhost:8080/api/product/list
+
+### 商品详情
+GET http://localhost:8080/api/product/1

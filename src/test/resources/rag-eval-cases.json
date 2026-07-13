@@ -1,0 +1,393 @@
+{
+  "seedDocuments": [
+    {
+      "classpath": "knowledge-samples/phone-cn-manual.md",
+      "fileName": "phone-cn-manual.md",
+      "category": "商品说明书"
+    },
+    {
+      "classpath": "knowledge-samples/phone-cn-after-sales.md",
+      "fileName": "phone-cn-after-sales.md",
+      "category": "售后规则"
+    },
+    {
+      "classpath": "knowledge-samples/phone-cn-faq.md",
+      "fileName": "phone-cn-faq.md",
+      "category": "FAQ"
+    },
+    {
+      "classpath": "knowledge-samples/phone-y2-manual.md",
+      "fileName": "phone-y2-manual.md",
+      "category": "商品说明书"
+    },
+    {
+      "classpath": "knowledge-samples/phone-x1-pro-manual.md",
+      "fileName": "phone-x1-pro-manual.md",
+      "category": "商品说明书"
+    },
+    {
+      "classpath": "knowledge-samples/tablet-t8-manual.md",
+      "fileName": "tablet-t8-manual.md",
+      "category": "商品说明书"
+    },
+    {
+      "classpath": "knowledge-samples/phone-y2-after-sales.md",
+      "fileName": "phone-y2-after-sales.md",
+      "category": "售后规则"
+    },
+    {
+      "classpath": "knowledge-samples/charger-cn-faq.md",
+      "fileName": "charger-cn-faq.md",
+      "category": "FAQ"
+    },
+    {
+      "classpath": "knowledge-samples/summer-promotion.md",
+      "fileName": "summer-promotion.md",
+      "category": "优惠政策"
+    }
+  ],
+  "cases": [
+    {
+      "query": "深海手机 X1 支持无线充电吗？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-manual.md"]
+    },
+    {
+      "query": "X1 能不能放在无线充电板上充电？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-manual.md"]
+    },
+    {
+      "query": "深海手机 X1 Pro 支持无线充电吗？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-x1-pro-manual.md"]
+    },
+    {
+      "query": "X1 Pro 有没有反向无线充电？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-x1-pro-manual.md"]
+    },
+    {
+      "query": "深海手机 Y2 支持 15W 无线充电吗？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-y2-manual.md"]
+    },
+    {
+      "query": "深海平板 T8 能无线充电吗？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["tablet-t8-manual.md"]
+    },
+    {
+      "query": "深海手机 X1 是 30W 有线快充吗？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-manual.md"]
+    },
+    {
+      "query": "X1 Pro 的有线快充是多少瓦？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-x1-pro-manual.md"]
+    },
+    {
+      "query": "Y2 的有线充电功率是多少？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-y2-manual.md"]
+    },
+    {
+      "query": "T8 平板支持 45W USB-C 快充吗？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["tablet-t8-manual.md"]
+    },
+    {
+      "query": "深海手机 X1 的防水等级是多少？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-manual.md"]
+    },
+    {
+      "query": "深海手机 Y2 是 IP67 还是 IP68？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-y2-manual.md"]
+    },
+    {
+      "query": "深海平板 T8 可以浸泡吗？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["tablet-t8-manual.md"]
+    },
+    {
+      "query": "X1 能不能在海水、温泉或潜水环境使用？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-manual.md"]
+    },
+    {
+      "query": "X1 Pro 的防水限制包括桑拿房吗？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-x1-pro-manual.md"]
+    },
+    {
+      "query": "深海手机 X1 屏幕是 6.5 英寸 OLED 吗？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-manual.md"]
+    },
+    {
+      "query": "X1 Pro 是不是 6.8 英寸 LTPO OLED？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-x1-pro-manual.md"]
+    },
+    {
+      "query": "Y2 屏幕是 90Hz 还是 120Hz？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-y2-manual.md"]
+    },
+    {
+      "query": "T8 的屏幕尺寸和刷新率是什么？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["tablet-t8-manual.md"]
+    },
+    {
+      "query": "T8 支持 NFC 吗？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["tablet-t8-manual.md"]
+    },
+    {
+      "query": "深海手机 X1 可以 7 天退货吗？",
+      "expectedCategory": "售后规则",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-after-sales.md"]
+    },
+    {
+      "query": "X1 签收 15 天内质量问题能换货吗？",
+      "expectedCategory": "售后规则",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-after-sales.md"]
+    },
+    {
+      "query": "深海手机 Y2 的换货期限是 15 天还是 30 天？",
+      "expectedCategory": "售后规则",
+      "topK": 5,
+      "relevantFileNames": ["phone-y2-after-sales.md"]
+    },
+    {
+      "query": "Y2 签收 30 天内非人为质量问题能换货吗？",
+      "expectedCategory": "售后规则",
+      "topK": 5,
+      "relevantFileNames": ["phone-y2-after-sales.md"]
+    },
+    {
+      "query": "X1 整机保修多久？",
+      "expectedCategory": "售后规则",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-after-sales.md"]
+    },
+    {
+      "query": "Y2 的电池和充电器保修多久？",
+      "expectedCategory": "售后规则",
+      "topK": 5,
+      "relevantFileNames": ["phone-y2-after-sales.md"]
+    },
+    {
+      "query": "X1 进水后还能免费保修吗？",
+      "expectedCategory": "售后规则",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-after-sales.md"]
+    },
+    {
+      "query": "Y2 人为进水、摔裂和私自拆机是否免费保修？",
+      "expectedCategory": "售后规则",
+      "topK": 5,
+      "relevantFileNames": ["phone-y2-after-sales.md"]
+    },
+    {
+      "query": "X1 非官方维修导致的问题能免费修吗？",
+      "expectedCategory": "售后规则",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-after-sales.md"]
+    },
+    {
+      "query": "Y2 非官方维修会不会影响免费保修？",
+      "expectedCategory": "售后规则",
+      "topK": 5,
+      "relevantFileNames": ["phone-y2-after-sales.md"]
+    },
+    {
+      "query": "FAQ 里说深海手机 X1 能不能用无线充电器？",
+      "expectedCategory": "FAQ",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-faq.md", "charger-cn-faq.md"]
+    },
+    {
+      "query": "深海无线充电器可以给 X1 Pro 用吗？",
+      "expectedCategory": "FAQ",
+      "topK": 5,
+      "relevantFileNames": ["charger-cn-faq.md"]
+    },
+    {
+      "query": "深海无线充电器可以给 Y2 使用吗？",
+      "expectedCategory": "FAQ",
+      "topK": 5,
+      "relevantFileNames": ["charger-cn-faq.md"]
+    },
+    {
+      "query": "无线充电器能给 T8 平板充电吗？",
+      "expectedCategory": "FAQ",
+      "topK": 5,
+      "relevantFileNames": ["charger-cn-faq.md"]
+    },
+    {
+      "query": "FAQ 建议 X1 使用什么充电器？",
+      "expectedCategory": "FAQ",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-faq.md"]
+    },
+    {
+      "query": "深海手机 X1 支持 NFC 吗？",
+      "expectedCategory": "FAQ",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-faq.md"]
+    },
+    {
+      "query": "X1 可以模拟门禁卡和公交卡吗？",
+      "expectedCategory": "FAQ",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-faq.md"]
+    },
+    {
+      "query": "X1 FAQ 里说可以长时间泡水吗？",
+      "expectedCategory": "FAQ",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-faq.md"]
+    },
+    {
+      "query": "常见问题里说 X1 可以淋雨使用吗？",
+      "expectedCategory": "FAQ",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-faq.md"]
+    },
+    {
+      "query": "支持 Qi 无线充电协议的设备有哪些？",
+      "expectedCategory": "FAQ",
+      "topK": 5,
+      "relevantFileNames": ["charger-cn-faq.md"]
+    },
+    {
+      "query": "夏季促销 X1 优惠多少？",
+      "expectedCategory": "优惠政策",
+      "topK": 5,
+      "relevantFileNames": ["summer-promotion.md"]
+    },
+    {
+      "query": "X1 Pro 夏季促销赠送无线充电底座吗？",
+      "expectedCategory": "优惠政策",
+      "topK": 5,
+      "relevantFileNames": ["summer-promotion.md"]
+    },
+    {
+      "query": "Y2 以旧换新最高补贴多少？",
+      "expectedCategory": "优惠政策",
+      "topK": 5,
+      "relevantFileNames": ["summer-promotion.md"]
+    },
+    {
+      "query": "促销政策会改变 X1 的硬件参数吗？",
+      "expectedCategory": "优惠政策",
+      "topK": 5,
+      "relevantFileNames": ["summer-promotion.md"]
+    },
+    {
+      "query": "促销赠品是否会改变保修和退换货规则？",
+      "expectedCategory": "优惠政策",
+      "topK": 5,
+      "relevantFileNames": ["summer-promotion.md"]
+    },
+    {
+      "query": "X1、Y2、X1 Pro 哪些支持无线充电？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-manual.md", "phone-y2-manual.md", "phone-x1-pro-manual.md"]
+    },
+    {
+      "query": "对比 X1、X1 Pro、T8 的无线充电能力",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-manual.md", "phone-x1-pro-manual.md", "tablet-t8-manual.md"]
+    },
+    {
+      "query": "哪些设备支持 120Hz 刷新率？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-manual.md", "phone-x1-pro-manual.md", "tablet-t8-manual.md"]
+    },
+    {
+      "query": "哪些设备不能在海水或温泉里使用？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-manual.md", "phone-y2-manual.md", "phone-x1-pro-manual.md"]
+    },
+    {
+      "query": "对比 X1 和 Y2 的换货期限",
+      "expectedCategory": "售后规则",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-after-sales.md", "phone-y2-after-sales.md"]
+    },
+    {
+      "query": "X1 和 Y2 的免费保修排除项有哪些？",
+      "expectedCategory": "售后规则",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-after-sales.md", "phone-y2-after-sales.md"]
+    },
+    {
+      "query": "哪些文档说明 X1 不能无线充电？",
+      "expectedCategory": "FAQ",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-faq.md", "charger-cn-faq.md"]
+    },
+    {
+      "query": "X1 Pro 既有无线充电，又有促销赠品无线充电底座，分别在哪些资料里？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-x1-pro-manual.md"]
+    },
+    {
+      "query": "用户问 X1 Pro 赠送无线充电底座，这属于硬件参数还是促销政策？",
+      "expectedCategory": "优惠政策",
+      "topK": 5,
+      "relevantFileNames": ["summer-promotion.md"]
+    },
+    {
+      "query": "用户问 X1 支持无线充电吗，但又提到夏季促销，应该查硬件说明还是促销？",
+      "expectedCategory": "商品说明书",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-manual.md"]
+    },
+    {
+      "query": "用户问 X1 进水是否保修，但说明书说 IP68，应该查哪个售后资料？",
+      "expectedCategory": "售后规则",
+      "topK": 5,
+      "relevantFileNames": ["phone-cn-after-sales.md"]
+    },
+    {
+      "query": "用户问 Y2 支持无线充电器吗，FAQ 和说明书哪个能说明支持 Qi？",
+      "expectedCategory": "FAQ",
+      "topK": 5,
+      "relevantFileNames": ["charger-cn-faq.md"]
+    }
+  ]
+}

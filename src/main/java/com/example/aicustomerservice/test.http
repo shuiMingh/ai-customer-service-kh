@@ -1,0 +1,299 @@
+### Agent chat: general conversation
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+
+{
+  "sessionId": "agent-general-demo",
+  "model": "qwen2.5:3b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "你好，介绍一下你自己。"
+    }
+  ]
+}
+
+### Create persisted chat session
+POST http://localhost:8080/api/sessions
+Content-Type: application/json
+
+{
+  "model": "qwen2.5:3b"
+}
+
+### Get persisted chat session detail
+GET http://localhost:8080/api/sessions/32481c82-9953-46fb-8190-797393a9ac7c
+
+### Agent chat: should call product tool to browse products
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+
+{
+  "sessionId": "agent-product-list-demo",
+  "model": "qwen2.5:3b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "你们现在有什么商品，先给我推荐几个。"
+    }
+  ]
+}
+
+### Agent chat: should call product tool to search product
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+
+{
+  "sessionId": "agent-product-search-demo",
+  "model": "qwen2.5:3b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "帮我找一下键盘类商品。"
+    }
+  ]
+}
+
+### Agent stream chat: should call product tool before final streaming answer
+POST http://localhost:8080/api/chat/stream
+Content-Type: application/json; charset=UTF-8
+Accept: text/event-stream
+
+{
+  "sessionId": "agent-product-stream-demo",
+  "model": "qwen2.5:3b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "请帮我看看有没有机械键盘。"
+    }
+  ]
+}
+
+### Product search: price + scene + keyword
+GET http://localhost:8080/api/product/search?keyword=机械键盘&category=电脑外设&maxPrice=500&scene=游戏
+
+### User register
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "demo_user",
+  "password": "12345678",
+  "nickname": "演示用户"
+}
+
+### User login
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "demo_user",
+  "password": "12345678"
+}
+
+### Order query by current login
+GET http://localhost:8080/api/order/query
+Authorization: Bearer {{token}}
+
+### Stock query
+GET http://localhost:8080/api/stock/query?keyword=机械键盘
+
+### Create order
+POST http://localhost:8080/api/checkout/create
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "productKeyword": "机械键盘",
+  "quantity": 1
+}
+
+### Pay order
+PATCH http://localhost:8080/api/payment/pay
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "orderNo": "请替换成刚创建的新订单号"
+}
+
+### Cancel order
+PATCH http://localhost:8080/api/order/cancel
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "orderNo": "ORD202607080002"
+}
+
+### Request refund
+PATCH http://localhost:8080/api/order/refund
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "orderNo": "ORD202607080001",
+  "reason": "暂时不需要了"
+}
+
+### Knowledge search
+GET http://localhost:8080/api/knowledge/search?keyword=手机 防水&category=商品说明书&productName=深海手机 X1
+
+### Agent chat: order query
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "model": "qwen2.5:3b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "我的订单什么时候到？"
+    }
+  ]
+}
+
+### Agent chat: create order
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "model": "qwen2.5:3b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "帮我下单一个机械键盘"
+    }
+  ]
+}
+
+### Agent chat: pay order
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "model": "qwen2.5:3b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "支付订单 ORD202607080002"
+    }
+  ]
+}
+
+### Agent chat: knowledge RAG
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+
+{
+  "model": "qwen2.5:3b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "这款手机防水吗？"
+    }
+  ]
+}
+
+### Knowledge upload (txt)
+POST http://localhost:8080/api/knowledge/upload
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="phone-spec.txt"
+Content-Type: text/plain
+
+< D:\hui2\llm\ai-customer-service\src\main\resources\knowledge-samples\phone-spec.txt
+--WebAppBoundary--
+
+### Knowledge semantic search
+POST http://localhost:8080/api/knowledge/search
+Content-Type: application/json
+
+{
+  "query": "Does this phone support wireless charging?",
+  "category": "商品说明书",
+  "topK": 5
+}
+
+### Knowledge upload to PGVector
+POST http://localhost:8080/api/knowledge/upload
+Content-Type: multipart/form-data; boundary=KnowledgeBoundary
+
+--KnowledgeBoundary
+Content-Disposition: form-data; name="file"; filename="phone-spec.txt"
+Content-Type: text/plain
+
+< D:\hui2\llm\ai-customer-service\src\main\resources\knowledge-samples\phone-spec.txt
+--KnowledgeBoundary
+Content-Disposition: form-data; name="category"
+
+商品说明书
+--KnowledgeBoundary--
+
+### Chat with RAG context
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+
+{
+  "sessionId": "rag-pgvector-demo",
+  "model": "qwen2.5:3b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "这款手机支持无线充电吗？"
+    }
+  ]
+}
+
+### Document upload: text PDF or scanned PDF into private knowledge base
+POST http://localhost:8080/api/documents/upload?saveToKnowledgeBase=true&knowledgeType=private
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=DocBoundary
+
+--DocBoundary
+Content-Disposition: form-data; name="file"; filename="invoice.pdf"
+Content-Type: application/pdf
+
+< D:\hui2\llm\ai-customer-service\src\main\resources\knowledge-samples\sample.pdf
+--DocBoundary--
+
+### Document upload: OCR image into private knowledge base
+POST http://localhost:8080/api/documents/upload?saveToKnowledgeBase=true&knowledgeType=private
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=ImageBoundary
+
+--ImageBoundary
+Content-Disposition: form-data; name="file"; filename="manual-page.png"
+Content-Type: image/png
+
+< D:\hui2\llm\ai-customer-service\src\main\resources\knowledge-samples\manual-page.png
+--ImageBoundary--
+
+### Document upload: temporary OCR preview, not persisted into PGVector
+POST http://localhost:8080/api/documents/upload?saveToKnowledgeBase=false&knowledgeType=private&sessionId={{sessionId}}
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=TempDocBoundary
+
+--TempDocBoundary
+Content-Disposition: form-data; name="file"; filename="temp-note.jpg"
+Content-Type: image/jpeg
+
+< D:\hui2\llm\ai-customer-service\src\main\resources\knowledge-samples\temp-note.jpg
+--TempDocBoundary--
+
+### Document status
+GET http://localhost:8080/api/documents/{{fileId}}/status
+Authorization: Bearer {{token}}
+
+### Document OCR preview
+GET http://localhost:8080/api/documents/{{fileId}}/preview
+Authorization: Bearer {{token}}
+
+### Delete document and its PGVector chunks
+DELETE http://localhost:8080/api/documents/{{fileId}}
+Authorization: Bearer {{token}}

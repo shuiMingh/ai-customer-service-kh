@@ -11,6 +11,10 @@ public record KnowledgeProperties(
         String pgUsername,
         String pgPassword,
         String pgSchema,
-        String pgTable
+        String pgTable,
+        int chunkSizeChars,
+        int chunkOverlapChars,
+        int candidateTopK,
+        boolean rerankEnabled
 ) {
 }

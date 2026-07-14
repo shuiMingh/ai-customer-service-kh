@@ -41,7 +41,7 @@ public class KnowledgeController {
             @Valid @RequestBody KnowledgeSearchRequest request,
             Authentication authentication
     ) {
-        Long userId = request.userId() == null ? extractUserId(authentication) : request.userId();
+        Long userId = extractUserId(authentication);
         return ApiResponse.success(knowledgeService.search(request.query(), request.category(), request.topK(), userId));
     }
 

@@ -45,8 +45,6 @@ public class KnowledgeServiceImpl implements KnowledgeService {
     private static final String DEFAULT_CATEGORY = "uncategorized";
     private static final String TYPE_PUBLIC = "public";
     private static final String TYPE_PRIVATE = "private";
-    private static final int TARGET_PARAGRAPH_CHUNK_CHARS = 900;
-    private static final int PARAGRAPH_CHUNK_OVERLAP_CHARS = 120;
 
     private final KnowledgeDocumentMapper knowledgeDocumentMapper;
     private final UserFileMapper userFileMapper;
@@ -146,7 +144,11 @@ public class KnowledgeServiceImpl implements KnowledgeService {
             candidates.addAll(searchByType(query, category, candidateTopK, TYPE_PRIVATE, userId));
         }
 
-        return rerankDocuments(query, candidates, requestedTopK).stream()
+        List<Document> rankedDocuments = knowledgeProperties.rerankEnabled()
+                ? rerankDocuments(query, candidates, requestedTopK)
+                : candidates.stream().limit(requestedTopK).toList();
+
+        return rankedDocuments.stream()
                 .map(this::toSearchHit)
                 .toList();
     }
@@ -328,7 +330,7 @@ public class KnowledgeServiceImpl implements KnowledgeService {
                 }
 
                 if (!current.isEmpty()
-                        && current.length() + normalizedParagraph.length() + 2 > TARGET_PARAGRAPH_CHUNK_CHARS) {
+                        && current.length() + normalizedParagraph.length() + 2 > resolveChunkSizeChars()) {
                     chunks.add(new Document(current.toString(), withChunkIndex(metadata, chunkIndex++)));
                     current = new StringBuilder(trailingOverlap(current.toString()));
                 }
@@ -376,10 +378,14 @@ public class KnowledgeServiceImpl implements KnowledgeService {
     }
 
     private String trailingOverlap(String content) {
-        if (content.length() <= PARAGRAPH_CHUNK_OVERLAP_CHARS) {
+        int overlapChars = resolveChunkOverlapChars();
+        if (overlapChars == 0) {
+            return "";
+        }
+        if (content.length() <= overlapChars) {
             return content;
         }
-        return content.substring(content.length() - PARAGRAPH_CHUNK_OVERLAP_CHARS).trim();
+        return content.substring(content.length() - overlapChars).trim();
     }
 
     private String normalizeDocumentText(String text) {
@@ -397,7 +403,19 @@ public class KnowledgeServiceImpl implements KnowledgeService {
     }
 
     private int resolveCandidateTopK(int requestedTopK) {
+        if (knowledgeProperties.candidateTopK() > 0) {
+            return Math.max(requestedTopK, knowledgeProperties.candidateTopK());
+        }
         return Math.max(20, requestedTopK * 8);
+    }
+
+    private int resolveChunkSizeChars() {
+        return knowledgeProperties.chunkSizeChars() > 0 ? knowledgeProperties.chunkSizeChars() : 900;
+    }
+
+    private int resolveChunkOverlapChars() {
+        int overlapChars = Math.max(0, knowledgeProperties.chunkOverlapChars());
+        return Math.min(overlapChars, Math.max(0, resolveChunkSizeChars() - 1));
     }
 
     private List<Document> rerankDocuments(String query, List<Document> documents, int topK) {

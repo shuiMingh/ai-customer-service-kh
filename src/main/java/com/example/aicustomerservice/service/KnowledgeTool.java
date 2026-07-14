@@ -18,7 +18,7 @@ public class KnowledgeTool {
     }
 
     public KnowledgeToolResult execute(KnowledgeToolRequest request) {
-        return execute(request, request == null ? null : request.userId());
+        return execute(request, null);
     }
 
     public KnowledgeToolResult execute(KnowledgeToolRequest request, Long userId) {
@@ -31,8 +31,7 @@ public class KnowledgeTool {
         }
 
         String query = buildQuery(request);
-        Long effectiveUserId = userId == null ? request.userId() : userId;
-        List<KnowledgeSearchHit> documents = knowledgeService.search(query, request.category(), null, effectiveUserId);
+        List<KnowledgeSearchHit> documents = knowledgeService.search(query, request.category(), null, userId);
         return new KnowledgeToolResult(
                 "knowledgeTool",
                 "searchKnowledge",

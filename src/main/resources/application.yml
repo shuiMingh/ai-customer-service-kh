@@ -27,7 +27,7 @@ spring:
           model: qwen2.5:3b
       embedding:
         options:
-          model: nomic-embed-text
+          model: bge-m3
 
 mybatis-plus:
   configuration:
@@ -61,7 +61,13 @@ knowledge:
   pg-username: postgres
   pg-password: 123456
   pg-schema: public
-  pg-table: knowledge_embedding
+  # BGE-M3 outputs 1024-dimensional vectors. Keep it separate from the old
+  # nomic-embed-text table so existing 768-dimensional rows cannot conflict.
+  pg-table: knowledge_embedding_bge_m3
+  chunk-size-chars: 900
+  chunk-overlap-chars: 120
+  candidate-top-k: 0
+  rerank-enabled: true
 
 document:
   upload-dir: ${DOCUMENT_UPLOAD_DIR:./data/uploads}
